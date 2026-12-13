@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evans Family Tree</title>
+<meta name="claude:search" content="An interactive family tree. Visitors pan and zoom a dark heirloom-style chart of ten generations, switch between navy and maroon colour schemes, and tap any person to open a panel with dates, places, a short life story and a gallery of records and photographs. Relatives can send corrections to names, dates and places through a form. Works like a genealogy viewer on phone and desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Bodoni+Moda:opsz@6..96&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12253C;--band:#182B42;--acc:#E0BD80;--tx:#FBF1DF;--mu:#D6CDBD;--gold:#ffc24d;--panel:#172d47;--card:#1e3653;--line:#2c4566;--bar:#0e1e31}
+:root[data-skin=maroon]{--bg:#503C44;--band:#56424A;--acc:#e9b67e;--tx:#fff3de;--mu:#ddcdbc;--panel:#5a454e;--card:#664f59;--line:#77606a;--bar:#42313a}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Lora,Georgia,serif;overflow:hidden}
+h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);color:var(--tx);z-index:20;border-bottom:1px solid var(--line)}
+.top h1{font:400 23px/1 'Bodoni Moda',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top h1 i{font-family:Lora,serif;color:var(--acc);font-size:.8em}
+.search{position:relative;width:min(280px,38vw)}
+.search input{width:100%;height:40px;border-radius:20px;border:1px solid var(--line);padding:0 14px;font-size:16px;background:#ffffff12;color:var(--tx)}
+.search input::placeholder{color:var(--mu)}
+.res{position:absolute;top:44px;left:0;right:0;background:var(--panel);border-radius:10px;box-shadow:0 8px 28px #0006;max-height:50vh;overflow:auto;display:none;border:1px solid var(--line)}
+.res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;color:inherit;cursor:pointer}
+.res button:hover,.res button:focus{background:var(--card)}
+.res small{color:var(--mu)}
+.tools{display:flex;gap:6px}
+.tools button{height:40px;min-width:40px;border-radius:20px;border:1px solid var(--line);background:#ffffff12;color:var(--tx);font-size:19px;cursor:pointer}
+.skin{display:flex;align-items:center;gap:7px;padding:0 12px;font-size:14px!important}
+.skin i{width:14px;height:14px;border-radius:50%;background:#503C44;box-shadow:0 0 0 2px var(--acc)}
+:root[data-skin=maroon] .skin i{background:#12253C}
+@media(max-width:640px){.top h1{font-size:18px}.tools .z{display:none}.skin b{display:none}}
+
+.stage{position:fixed;inset:60px 0 0 0;overflow:hidden;touch-action:none;cursor:grab;background:var(--bg)}
+.stage.drag{cursor:grabbing}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0}
+.layer img,.layer svg{position:absolute;left:0;top:0;display:block;user-select:none;-webkit-user-drag:none}
+.layer svg{pointer-events:none;font-family:Lora,Georgia,serif}
+.layer svg .b{fill:var(--tx)}.layer svg .m{fill:var(--mu)}
+.layer svg .mk{fill:var(--acc)}.layer svg .mk.o{fill:none;stroke:var(--acc);stroke-width:.7}
+.layer svg .gd{fill:var(--gold)}
+.layer svg .fx text{paint-order:stroke;stroke:var(--bg);stroke-width:2.4px;stroke-linejoin:round}
+.hot{position:absolute;border:0;background:transparent;border-radius:14px;cursor:pointer;padding:0}
+.hot:hover{background:#ffffff10;box-shadow:0 0 0 3px var(--acc)}
+.hot.sel{box-shadow:0 0 0 6px var(--acc);background:#ffffff14}
+.hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--bar);border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:14px;z-index:5;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.hint i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:6px}
+
+.panel{position:fixed;top:60px;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);box-shadow:-10px 0 40px #0005;transform:translateX(105%);transition:transform .28s ease;z-index:15;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.panel.open{transform:none}
+.ph{padding:20px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+.ph h2{font-size:29px;line-height:1.1;padding-right:44px}
+.ph .d{color:var(--mu);margin-top:6px}
+.x{position:absolute;right:12px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:22px;cursor:pointer}
+.pb{overflow:auto;padding:18px 22px 40px;flex:1}
+.story{font-size:17px;margin:0 0 22px}
+.priv{color:var(--mu);font-style:italic}
+.pb h3{font-size:19px;margin:22px 0 10px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.doc{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0;cursor:pointer;text-align:left;color:inherit;overflow:hidden}
+.doc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+.doc span{display:block;padding:7px 8px;font-size:13px;line-height:1.3}
+.txt{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--card)}
+.txt summary{padding:10px 12px;cursor:pointer;font-size:14px}
+.txt pre{white-space:pre-wrap;font:13px/1.5 Lora,serif;margin:0;padding:0 12px 12px;color:var(--mu)}
+.note{font-size:13px;color:var(--mu);margin-top:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--acc);color:#1b1b1b;text-decoration:none;font-size:15px;font-weight:500;border:0;cursor:pointer}
+.btn.ghost{background:none;color:var(--tx);box-shadow:inset 0 0 0 1px var(--acc)}
+.edited{font-size:13px;color:var(--mu);margin:-12px 0 18px}
+@media(max-width:600px){.panel{top:auto;height:80vh;width:100vw;border-radius:18px 18px 0 0;transform:translateY(105%)}.ph h2{font-size:24px}}
+
+.lb{position:fixed;inset:0;background:#0b0f10;z-index:40;display:none;flex-direction:column;color:#eee}
+.lb.open{display:flex}
+.lbt{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.lbt b{flex:1;font-weight:500;font-size:15px}
+.lbt a{color:#e8c77f;font-size:14px}
+.lbt button,.lbn button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:20px;cursor:pointer}
+.lbi{flex:1;overflow:auto;display:grid;place-items:center;padding:8px}
+.lbi img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.lbi.big img{max-width:none;max-height:none;cursor:zoom-out}
+.lbn{display:flex;justify-content:center;gap:16px;padding:10px}
+.via{font-size:14px;color:#d9d4c7;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The Evans <i>family</i></h1>
+  <div class="search"><input id="q" type="search" placeholder="Find a person" autocomplete="off" aria-label="Find a person"><div class="res" id="res"></div></div>
+  <div class="tools">
+    <button id="skin" class="skin" aria-label="Switch colours"><i></i><b id="skinl">Maroon</b></button>
+    <button id="zin" class="z" aria-label="Zoom in">+</button><button id="zout" class="z" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Show whole tree">&#8689;</button>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-label="Family tree chart">
+  <div class="layer" id="layer"><img id="chart" src="bg-navy.svg" alt=""><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+</main>
+<div class="hint" id="hint"><i></i>Tap a person. Gold dots have photos or documents.</div>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <div class="ph"><h2 id="pn"></h2><div class="d" id="pd"></div><button class="x" id="px" aria-label="Close">&times;</button></div>
+  <div class="pb" id="pbody"></div>
+</aside>
+
+<div class="lb" id="lb" role="dialog" aria-label="Document viewer">
+  <div class="lbt"><b id="lbtitle"></b><a id="lbsrc" href="#" target="_blank" rel="noopener">Source</a><span id="lbvia" class="via"></span><button id="lbx" aria-label="Close">&times;</button></div>
+  <div class="lbi" id="lbi"><img id="lbimg" alt=""></div>
+  <div class="lbn"><button id="lbp" aria-label="Previous">&#8249;</button><button id="lbnx" aria-label="Next">&#8250;</button></div>
+</div>
+
+<script src="people.js"></script>
+<script src="thumbs1.js"></script><script src="thumbs2.js"></script><script src="thumbs3.js"></script><script src="thumbs4.js"></script>
+<script>
+{
+const D=window.TREE, P=D.people, $=id=>document.getElementById(id), K=3, NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const stage=$('stage'),layer=$('layer'),img=$('chart'),ov=$('ov');
+const W=D.W*K,H=D.H*K;
+img.width=W;img.height=H;ov.setAttribute('width',W);ov.setAttribute('height',H);ov.setAttribute('viewBox',`0 0 ${D.W} ${D.H}`);
+layer.style.width=W+'px';layer.style.height=H+'px';
+
+/* colour scheme */
+const setSkin=k=>{document.documentElement.dataset.skin=k;img.src='bg-'+k+'.svg';$('skinl').textContent=k==='navy'?'Maroon':'Navy';try{localStorage.setItem('evans-skin',k)}catch(e){}};
+let sk='navy';try{sk=localStorage.getItem('evans-skin')||'navy'}catch(e){}
+if(/^#?maroon/.test(location.hash))sk='maroon';
+setSkin(sk==='maroon'?'maroon':'navy');
+$('skin').onclick=()=>setSkin(document.documentElement.dataset.skin==='navy'?'maroon':'navy');
+
+/* pan and zoom */
+let s=1,tx=0,ty=0;
+const apply=()=>{layer.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
+const fit=()=>{const r=stage.getBoundingClientRect();s=Math.min(r.width/W,r.height/H)*0.98;tx=(r.width-W*s)/2;ty=(r.height-H*s)/2;apply()};
+const zoomAt=(f,cx,cy)=>{const ns=Math.max(0.03,Math.min(2.5,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()};
+const center=()=>{const r=stage.getBoundingClientRect();return[r.width/2,r.height/2]};
+$('zin').onclick=()=>zoomAt(1.4,...center());$('zout').onclick=()=>zoomAt(1/1.4,...center());$('zfit').onclick=fit;
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let last=null,moved=0;
+stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){tx+=e.clientX-prev[0];ty+=e.clientY-prev[1];moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);apply()}
+  else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const r=stage.getBoundingClientRect();if(last)zoomAt(d/last,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);last=d;moved+=10}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)last=null;if(!pts.size)stage.classList.remove('drag')};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+
+/* fields for each person, taken from the chart text */
+const isB=l=>!l[3], cap=n=>{const w=n.trim().split(/\s+/);if(w.length<2)return n.trim();w[w.length-1]=w[w.length-1].toUpperCase();return w.join(' ')};
+function fieldsOf(p){const L=p.L||[];const f={name:p.name,born:'',died:'',bplace:'',dplace:''};
+  const dl=L.find(l=>l[2]<9.5&&isB(l));
+  if(dl){const t=dl[0];if(t.includes('–')){const [a,b]=t.split('–');f.born=a.trim();f.died=b.trim()}else if(/^b\. /.test(t))f.born=t.slice(3);else if(/^d\. /.test(t))f.died=t.slice(3);else f.born=t}
+  L.filter(l=>l[3]).forEach(l=>{if(/^b\. /.test(l[0]))f.bplace=l[0].slice(3);else if(/^d\. /.test(l[0]))f.dplace=l[0].slice(3)});
+  return f}
+const dateLine=f=>f.born&&f.died?f.born+'–'+f.died:f.born?(/^due /i.test(f.born)?f.born:'b. '+f.born):f.died?'d. '+f.died:'';
+const subOf=f=>[dateLine(f),[f.bplace&&'b. '+f.bplace,f.dplace&&'d. '+f.dplace].filter(Boolean).join('  ·  ')].filter(Boolean);
+const ORIG=P.map(fieldsOf);
+const FIX={};
+P.forEach(p=>{if(p.fix&&p.fix.name!==undefined)FIX[p.id]=p.fix});
+
+/* draw people on the chart */
+const meas=document.createElementNS(NS,'text');ov.appendChild(meas);
+const tw=(t,size)=>{meas.setAttribute('font-size',size);meas.textContent=t;return meas.getComputedTextLength()};
+function linesFor(id){const p=P[id],f=FIX[id];if(!f)return p.L;
+  const nm=cap(f.name||p.name),out=[];
+  if(tw(nm,10)>100&&nm.includes(' ')){const i=nm.lastIndexOf(' ');out.push([nm.slice(0,i),0,10,0],[nm.slice(i+1),0,10,0])}else out.push([nm,0,10,0]);
+  const dl=dateLine(f);if(dl)out.push([dl,0,8.1,0]);
+  if(f.bplace)out.push(['b. '+f.bplace,0,8.1,1]);if(f.dplace)out.push(['d. '+f.dplace,0,8.1,1]);
+  let y=0;out.forEach((l,i)=>{if(i)y+=l[2]>9?11:(out[i-1][2]>9?10.37:9.6);l[1]=y});
+  const sh=-0.5-(out[0][1]-7+y)/2;out.forEach(l=>l[1]=+(l[1]+sh).toFixed(2));return out}
+const groups=[];
+function drawP(id){const p=P[id];let g=groups[id];if(!g){g=document.createElementNS(NS,'g');ov.appendChild(g);groups[id]=g}
+  g.setAttribute('transform',`translate(${p.cx} ${p.cy})`);g.setAttribute('class',FIX[id]?'fx':'');
+  const L=linesFor(id);
+  let h=L.map(l=>`<text x="0" y="${l[1]}" font-size="${l[2]}" text-anchor="middle" class="${l[3]?'m':'b'}">${esc(l[0])}</text>`).join('');
+  g.innerHTML=h;
+  const w=tw(L[0][0],L[0][2])/2,y=L[0][1]-3.1;
+  let m='';
+  if(p.st==='c')m=`<path class="mk" d="M${-w-4} ${y-1.98}l1.98 1.98l-1.98 1.98l-1.98-1.98z"/>`;
+  else if(p.st==='p')m=`<circle class="mk o" cx="${-w-4}" cy="${y}" r="1.55"/>`;
+  else if(p.st==='a')m=`<rect class="mk" x="${-w-5.6}" y="${y-1.6}" width="3.2" height="3.2"/>`;
+  if(p.docs.length)m+=`<circle class="gd" cx="${w+4}" cy="${y}" r="1.55"/>`;
+  g.insertAdjacentHTML('beforeend',m);
+  /* hotspot */
+  const ws=L.map(l=>tw(l[0],l[2]));const hw=Math.max(...ws)/2+10;
+  const y0=L[0][1]-L[0][2]-3,y1=L[L.length-1][1]+5;
+  Object.assign(hots[id].style,{left:(p.cx-hw)*K+'px',top:(p.cy+y0)*K+'px',width:hw*2*K+'px',height:(y1-y0)*K+'px'})}
+const hots=P.map(p=>{const b=document.createElement('button');b.className='hot';b.setAttribute('aria-label',p.name);b.onclick=()=>{if(moved<8)openP(p.id)};layer.appendChild(b);return b});
+const drawAll=()=>P.forEach(p=>drawP(p.id));
+drawAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+/* panel */
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLScL8Loa_YaZplrIXd0X3jOhMcwxyI98IC87k28KK04jw1dLmA/viewform?usp=pp_url&entry.1210548872=';
+const panel=$('panel');let cur=null;
+const nameOf=id=>(FIX[id]&&FIX[id].name)||P[id].name;
+const subLine=id=>(FIX[id]?subOf(FIX[id]):P[id].sub).filter(Boolean).join(' · ');
+const FIXF='https://docs.google.com/forms/d/e/1FAIpQLSf-Ppf7gncu7cVCqigWpGy0gAknAhJCmuvqalplmbIVZLSsVw/viewform?usp=pp_url';
+const FE={who:1645946275,name:1619909499,born:1859583390,died:870104306,bplace:70547761,dplace:206634727};
+const fixURL=id=>{const f=FIX[id]||ORIG[id];return FIXF+'&entry.'+FE.who+'='+encodeURIComponent(P[id].name+' (#'+id+')')+['name','born','died','bplace','dplace'].map(k=>'&entry.'+FE[k]+'='+encodeURIComponent(f[k]||'')).join('')};
+const FL=[['name','Full name'],['born','Born (year or date)'],['died','Died (year or date)'],['bplace','Birthplace'],['dplace','Death place']];
+function openP(id,go){const p=P[id];if(!p)return;cur=id;hots.forEach((h,i)=>h.classList.toggle('sel',i===id));
+  $('pn').textContent=nameOf(id);$('pd').textContent=subLine(id);
+  const imgs=p.docs.filter(d=>d.img),txts=p.docs.filter(d=>d.text);
+  let h='';
+  if(FIX[id])h+=`<p class="edited">Corrected${FIX[id].by?' by '+esc(FIX[id].by):''}${FIX[id].at?' on '+esc(new Date(FIX[id].at).toLocaleDateString()):''}.</p>`;
+  h+=p.story?`<p class="story">${esc(p.story)}</p>`:(p.st==='l'?'<p class="priv">Living family.</p>':'<p class="priv">No records collected yet.</p>');
+  if(imgs.length)h+=`<h3>Documents and photos (${imgs.length})</h3><div class="grid">${imgs.map((d,i)=>`<button class="doc" data-i="${i}"><img loading="lazy" src="${esc((window.TH&&TH[d.thumb])||d.thumb)}" alt=""><span>${esc(d.title)}</span></button>`).join('')}</div>`;
+  if(txts.length)h+=`<h3>Index entries (${txts.length})</h3>${txts.map(d=>`<details class="txt"><summary>${esc(d.title)}</summary><pre>${esc(d.text)}</pre></details>`).join('')}`;
+  if(p.docs.some(d=>d.note))h+='<p class="note">Some records came from Ancestry suggestions and were checked against known names, dates and places.</p>';
+  h+=`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${FORM+encodeURIComponent(p.name)}">+ Add a photo or document</a><a class="btn ghost" target="_blank" rel="noopener" href="${fixURL(id)}">Correct name, dates or places</a></div><p class="note">Corrections appear on the tree the next day.</p>`;
+
+  $('pbody').innerHTML=h;$('pbody').scrollTop=0;
+  $('pbody').querySelectorAll('.doc').forEach(b=>b.onclick=()=>openL(imgs,+b.dataset.i));
+  panel.classList.add('open');$('hint').style.opacity=0;
+  try{history.replaceState(null,'','#p'+id)}catch(e){}
+  if(go){const r=stage.getBoundingClientRect();s=Math.max(s,0.5);tx=r.width*0.35-p.cx*K*s;ty=r.height*0.4-p.cy*K*s;apply()}}
+$('px').onclick=()=>{panel.classList.remove('open');hots.forEach(h=>h.classList.remove('sel'));cur=null;try{history.replaceState(null,'',location.pathname)}catch(e){}};
+
+/* shared corrections */
+let db=null;
+const dbReady=(window.claude&&claude.use)?claude.use('db').then(d=>{db=d;return d}).catch(()=>null):Promise.resolve(null);
+function applyFix(id,f){if(f)FIX[id]=f;else delete FIX[id];drawP(id);if(cur===id)openP(id)}
+dbReady.then(d=>{if(!d)return;
+  d.collection('fixes').onSnapshot(snap=>{const seen=new Set();snap.docs.forEach(x=>{const id=+x.id.replace('p','');if(!P[id])return;seen.add(id);const v=x.data();const f={};FL.forEach(([k])=>f[k]=String(v[k]??'').slice(0,120));f.by=String(v.by||'').slice(0,60);f.at=v.at||0;const same=FIX[id]&&JSON.stringify(FIX[id])===JSON.stringify(f);if(!same)applyFix(id,f)});
+    Object.keys(FIX).forEach(k=>{if(!seen.has(+k))applyFix(+k,null)})},()=>{})});
+/* lightbox */
+let LB=[],li=0;
+function showL(){const d=LB[li];$('lbimg').src=d.img;$('lbimg').alt=d.title;$('lbtitle').textContent=d.title+(d.date?' ('+d.date+')':'');const a=$('lbsrc');a.style.display=d.src?'':'none';a.href=d.src||'#';const v=$('lbvia');v.textContent=d.via?'Source: '+d.via:'';v.style.display=d.via?'':'none';$('lbi').classList.remove('big')}
+function openL(list,i){LB=list;li=i;showL();$('lb').classList.add('open')}
+const closeL=()=>$('lb').classList.remove('open');
+$('lbx').onclick=closeL;$('lbp').onclick=()=>{li=(li-1+LB.length)%LB.length;showL()};$('lbnx').onclick=()=>{li=(li+1)%LB.length;showL()};
+$('lbimg').onclick=()=>$('lbi').classList.toggle('big');
+document.addEventListener('keydown',e=>{if($('lb').classList.contains('open')){if(e.key==='Escape')closeL();if(e.key==='ArrowLeft')$('lbp').click();if(e.key==='ArrowRight')$('lbnx').click()}else if(e.key==='Escape'&&e.target.tagName!=='INPUT')$('px').click()});
+
+/* search */
+const q=$('q'),res=$('res');
+q.oninput=()=>{const t=q.value.trim().toLowerCase();if(!t){res.style.display='none';return}
+  const m=P.filter(p=>nameOf(p.id).toLowerCase().includes(t)||p.name.toLowerCase().includes(t)).slice(0,12);
+  res.innerHTML=m.length?m.map(p=>`<button data-id="${p.id}">${esc(nameOf(p.id))}<br><small>${esc(subLine(p.id))}</small></button>`).join(''):'<button disabled>No match</button>';
+  res.style.display='block';res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{openP(+b.dataset.id,true);res.style.display='none';q.value=''})};
+q.onblur=()=>setTimeout(()=>res.style.display='none',200);
+
+const start=()=>{const r=stage.getBoundingClientRect();if(r.width<700){const c=P.find(p=>p.name.startsWith('Thomas Lawrence'));s=0.3;tx=r.width/2-c.cx*K*s;ty=r.height*0.45-c.cy*K*s;apply()}else fit()};
+start();
+const mh=location.hash.match(/^#p(\d+)$/);if(mh)openP(+mh[1],true);
+setTimeout(()=>{$('hint').style.opacity=0},9000);
+}
+</script>
+</body>
+</html>
