@@ -1,0 +1,15 @@
+# Print files for the Evans family tree
+
+navy.svg and maroon.svg are the sources for the two printed posters (v13 design, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
+
+How the SVGs are built: they were converted from the v13 PDFs with pdftocairo, so text is drawn as glyph references (`<use xlink:href="#glyph-..." x= y=>`, x and y are the glyph origin and baseline in page points) and shapes as paths. Some stroked paths carry `transform="matrix(1, 0, 0, -1, 0, 1152)"`, so their y values are flipped (page y = 1152 - y).
+
+The two files have identical structure; only colours differ. Make every edit to both.
+
+Edits already made (2026-12-13):
+- The Edward Lawrence Evans and Edna May Perryman family line moved from x 621 to x 625 to sit on the band edge.
+- Jared Maloney moved left 27.25 pt; the partner line to Amberly shortened to match.
+- Serena Evans: "due Feb 2027" removed; name baseline moved down 5.5 pt (centred like other one-line names).
+- QR code: real code for https://evansfamilytree.github.io/ (version 4, 33 modules, at x 1561.44, y 656.44, module 1.6097 pt), light modules on the dark ground. Navy colour rgb(66.27%, 57.25%, 41.96%), Maroon rgb(68.63%, 54.51%, 45.10%).
+
+The website draws the chart from bg-navy.svg / bg-maroon.svg (these same designs with person text, markers and QR removed) plus people.js (cx, cy and text lines L per person). When a print edit moves a person or a line, make the same change on the website: move the line in bg-navy.svg and bg-maroon.svg, and change cx, cy or L in people.js.
