@@ -1,10 +1,14 @@
 # Print files for the Evans family tree
 
-navy.svg and maroon.svg are the sources for the two printed posters (v14 design: v13 plus the 2026-12-17 edits below, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
+navy.svg and maroon.svg are the sources for the two printed posters (current version v15, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
 
 How the SVGs are built: they were converted from the v13 PDFs with pdftocairo, so text is drawn as glyph references (`<use xlink:href="#glyph-..." x= y=>`, x and y are the glyph origin and baseline in page points) and shapes as paths. Some stroked paths carry `transform="matrix(1, 0, 0, -1, 0, 1152)"`, so their y values are flipped (page y = 1152 - y).
 
 The two files have identical structure; only colours differ. Make every edit to both.
+
+Versions: every new round of changes is a new version number (v14, v15, v16 ...). Before building PDFs for a new round, raise the number in make-pdfs.sh and record the version below.
+- v14 (2026-12-17): QR code removed; Phyllis line solid and passing under the Lawrence line.
+- v15 (2026-12-17): birth years removed for Stacy, Kyle and Jeffrey; Texas Birth Index 1986 record removed from the website (Jeffrey's and Victoria's panels).
 
 Edits already made (2026-12-13):
 - The Edward Lawrence Evans and Edna May Perryman family line moved from x 621 to x 625 to sit on the band edge.
