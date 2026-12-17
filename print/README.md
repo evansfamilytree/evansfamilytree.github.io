@@ -1,6 +1,6 @@
 # Print files for the Evans family tree
 
-navy.svg and maroon.svg are the sources for the two printed posters (v13 design, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
+navy.svg and maroon.svg are the sources for the two printed posters (v14 design: v13 plus the 2026-12-17 edits below, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
 
 How the SVGs are built: they were converted from the v13 PDFs with pdftocairo, so text is drawn as glyph references (`<use xlink:href="#glyph-..." x= y=>`, x and y are the glyph origin and baseline in page points) and shapes as paths. Some stroked paths carry `transform="matrix(1, 0, 0, -1, 0, 1152)"`, so their y values are flipped (page y = 1152 - y).
 
