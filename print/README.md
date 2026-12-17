@@ -11,5 +11,6 @@ Edits already made (2026-12-13):
 - Jared Maloney moved left 27.25 pt; the partner line to Amberly shortened to match.
 - Serena Evans: "due Feb 2027" removed; name baseline moved down 5.5 pt (centred like other one-line names).
 - QR code: real code for https://evansfamilytree.github.io/ (version 4, 33 modules, at x 1561.44, y 656.44, module 1.6097 pt), light modules on the dark ground. Navy colour rgb(66.27%, 57.25%, 41.96%), Maroon rgb(68.63%, 54.51%, 45.10%).
+- QR code removed from both designs (2026-12-17). No web address replaces it.
 
 The website draws the chart from bg-navy.svg / bg-maroon.svg (these same designs with person text, markers and QR removed) plus people.js (cx, cy and text lines L per person). When a print edit moves a person or a line, make the same change on the website: move the line in bg-navy.svg and bg-maroon.svg, and change cx, cy or L in people.js.
