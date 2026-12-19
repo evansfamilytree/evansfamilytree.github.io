@@ -134,9 +134,11 @@ $('skin').onclick=()=>setSkin(document.documentElement.dataset.skin==='navy'?'ma
 
 /* pan and zoom */
 let s=1,tx=0,ty=0;
-const apply=()=>{layer.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
+const minS=()=>{const r=stage.getBoundingClientRect();return Math.min(r.width/W,r.height/H)*0.98};
+const clampV=()=>{const r=stage.getBoundingClientRect();const cw=W*s,ch=H*s;tx=cw<=r.width?(r.width-cw)/2:Math.min(0,Math.max(r.width-cw,tx));ty=ch<=r.height?(r.height-ch)/2:Math.min(0,Math.max(r.height-ch,ty))};
+const apply=()=>{clampV();layer.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
 const fit=()=>{const r=stage.getBoundingClientRect();s=Math.min(r.width/W,r.height/H)*0.98;tx=(r.width-W*s)/2;ty=(r.height-H*s)/2;apply()};
-const zoomAt=(f,cx,cy)=>{const ns=Math.max(0.03,Math.min(2.5,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()};
+const zoomAt=(f,cx,cy)=>{const ns=Math.max(minS(),Math.min(2.5,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()};
 const center=()=>{const r=stage.getBoundingClientRect();return[r.width/2,r.height/2]};
 $('zin').onclick=()=>zoomAt(1.4,...center());$('zout').onclick=()=>zoomAt(1/1.4,...center());$('zfit').onclick=fit;
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -245,6 +247,7 @@ q.oninput=()=>{const t=q.value.trim().toLowerCase();if(!t){res.style.display='no
 q.onblur=()=>setTimeout(()=>res.style.display='none',200);
 
 const start=()=>{const r=stage.getBoundingClientRect();if(r.width<700){const c=P.find(p=>p.name.startsWith('Thomas Lawrence'));s=0.3;tx=r.width/2-c.cx*K*s;ty=r.height*0.45-c.cy*K*s;apply()}else fit()};
+window.addEventListener('resize',()=>{s=Math.max(s,minS());apply()});
 start();
 const mh=location.hash.match(/^#p(\d+)$/);if(mh)openP(+mh[1],true);
 setTimeout(()=>{$('hint').style.opacity=0},9000);
