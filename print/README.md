@@ -13,6 +13,7 @@ Versions: every new round of changes is a new version number (v14, v15, v16 ...)
 - v17 (2026-12-18): Thomas Lawrence Evans birth year corrected from 1957 to 1955 (public records index: born Aug 1955; matches mother's age on his Montana birth record). Website and both print designs.
 - v18 (2026-12-18): Catherine M. Johnson corrected from 1849-1931 to 1847-1930 (her 1930 Oregon death certificate: born 25 Aug 1847 Clayton NY, died 28 Sep 1930). Date line and its connector reflowed; nothing else moved.
 - v19 (2026-12-18): birth year and birthplace removed for Paul Thomas Pahut and Amberly Ann (Pahut) Maloney; names recentred on the spouse line at y 846, Paul's child-drop moved from x 412.11 to 400, spouse lines and parent drops reflowed. Serena Evans: 'due Feb 2027' removed from the website (the print never had it); her parent drop extended to match the row.
+- Website only, same day: added bump-cache.sh in the repo root. It stamps a new ?v= token on the people.js and thumbs*.js script tags in index.html so browsers pick up a change straight away. Run it before committing any change to those files.
 
 Edits already made (2026-12-13):
 - The Edward Lawrence Evans and Edna May Perryman family line moved from x 621 to x 625 to sit on the band edge.
