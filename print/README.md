@@ -25,3 +25,5 @@ Edits already made (2026-12-13):
 - Birth years removed for Stacy (Evans) North, Kyle Thomas Evans and Jeffrey Colin Evans (glyphs at baseline 982.673). Names not moved. Kyle's line down to his child extended up to page y 975.5 to meet his name. Website: date lines removed from L and sub in people.js, same line change in bg-*.svg.
 
 The website draws the chart from bg-navy.svg / bg-maroon.svg (these same designs with person text, markers and QR removed) plus people.js (cx, cy and text lines L per person). When a print edit moves a person or a line, make the same change on the website: move the line in bg-navy.svg and bg-maroon.svg, and change cx, cy or L in people.js.
+
+**Website only, 2026-12-18:** the vertical line joining Edward Lawrence Evans and Edna May Perryman to their sons sat at x=621 in bg-navy.svg and bg-maroon.svg, 4 pt left of the gradient band edge at x=625. The print files were already correct at 625. Moved the two vertical segments and the five horizontal line ends to 625 so the website matches the print. No new print version. bump-cache.sh now also stamps bg-navy.svg.
