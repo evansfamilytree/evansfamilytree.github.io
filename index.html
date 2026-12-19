@@ -20,9 +20,7 @@ button,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .top{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);color:var(--tx);z-index:20;border-bottom:1px solid var(--line)}
-.top h1{font:400 23px/1 'Bodoni Moda',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.top h1 i{font-family:Lora,serif;color:var(--acc);font-size:.8em}
-.search{position:relative;width:min(280px,38vw)}
+.search{position:relative;flex:1;max-width:420px}
 .search input{width:100%;height:40px;border-radius:20px;border:1px solid var(--line);padding:0 14px;font-size:16px;background:#ffffff12;color:var(--tx)}
 .search input::placeholder{color:var(--mu)}
 .res{position:absolute;top:44px;left:0;right:0;background:var(--panel);border-radius:10px;box-shadow:0 8px 28px #0006;max-height:50vh;overflow:auto;display:none;border:1px solid var(--line)}
@@ -34,7 +32,7 @@ button,input{font:inherit}
 .skin{display:flex;align-items:center;gap:7px;padding:0 12px;font-size:14px!important}
 .skin i{width:14px;height:14px;border-radius:50%;background:#503C44;box-shadow:0 0 0 2px var(--acc)}
 :root[data-skin=maroon] .skin i{background:#12253C}
-@media(max-width:640px){.top h1{font-size:18px}.tools .z{display:none}.skin b{display:none}}
+@media(max-width:640px){.tools .z{display:none}.skin b{display:none}}
 
 .stage{position:fixed;inset:60px 0 0 0;overflow:hidden;touch-action:none;cursor:grab;background:var(--bg)}
 .stage.drag{cursor:grabbing}
@@ -90,9 +88,8 @@ button,input{font:inherit}
 </head>
 <body>
 <header class="top">
-  <h1>The Evans <i>family</i></h1>
   <div class="search"><input id="q" type="search" placeholder="Find a person" autocomplete="off" aria-label="Find a person"><div class="res" id="res"></div></div>
-  <div class="tools">
+  <div class="tools" style="margin-left:auto">
     <button id="skin" class="skin" aria-label="Switch colours"><i></i><b id="skinl">Maroon</b></button>
     <button id="zin" class="z" aria-label="Zoom in">+</button><button id="zout" class="z" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Show whole tree">&#8689;</button>
   </div>
