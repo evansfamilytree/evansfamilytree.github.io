@@ -1,6 +1,6 @@
 # Print files for the Evans family tree
 
-navy.svg and maroon.svg are the sources for the two printed posters (current version v17, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
+navy.svg and maroon.svg are the sources for the two printed posters (current version v18, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
 
 How the SVGs are built: they were converted from the v13 PDFs with pdftocairo, so text is drawn as glyph references (`<use xlink:href="#glyph-..." x= y=>`, x and y are the glyph origin and baseline in page points) and shapes as paths. Some stroked paths carry `transform="matrix(1, 0, 0, -1, 0, 1152)"`, so their y values are flipped (page y = 1152 - y).
 
@@ -11,6 +11,7 @@ Versions: every new round of changes is a new version number (v14, v15, v16 ...)
 - v15 (2026-12-17): birth years removed for Stacy, Kyle and Jeffrey; Texas Birth Index 1986 record removed from the website (Jeffrey's and Victoria's panels).
 - v16 (2026-12-18): David G. Cuppernull now 1836–1926, with d. Cowles, NE added (five lines like Catherine M. Johnson; names, markers moved up 4.8 pt; connector now starts after the date line). Website: new facts in stories from Ancestry hints; zoom out limited to the whole tree fitting the window, and the tree cannot be dragged off screen.
 - v17 (2026-12-18): Thomas Lawrence Evans birth year corrected from 1957 to 1955 (public records index: born Aug 1955; matches mother's age on his Montana birth record). Website and both print designs.
+- v18 (2026-12-18): Catherine M. Johnson corrected from 1849-1931 to 1847-1930 (her 1930 Oregon death certificate: born 25 Aug 1847 Clayton NY, died 28 Sep 1930). Date line and its connector reflowed; nothing else moved.
 
 Edits already made (2026-12-13):
 - The Edward Lawrence Evans and Edna May Perryman family line moved from x 621 to x 625 to sit on the band edge.
