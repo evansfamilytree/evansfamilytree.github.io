@@ -78,7 +78,15 @@ button,input{font:inherit}
 .ph .d{color:var(--mu);margin-top:6px}
 .x{position:absolute;right:12px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:22px;cursor:pointer}
 .pb{overflow:auto;padding:18px 22px 40px;flex:1}
-.story{font-size:17px;margin:0 0 22px}
+.story{font-size:17px;margin:0 0 22px;white-space:pre-line;overflow-wrap:anywhere}
+.sed{display:flex;flex-direction:column;gap:12px;margin:0 0 22px}
+.sed label{font-size:14px;color:var(--mu)}
+.sed textarea,.sed input{display:block;width:100%;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:var(--tx);padding:10px 12px;font:16px/1.5 Lora,Georgia,serif}
+.sed textarea{min-height:240px;resize:vertical}
+.sed div{display:flex;gap:10px}
+.sed .btn:disabled{opacity:.5;cursor:default}
+.sed p{margin:0;font-size:14px;color:var(--mu)}
+.sent{font-size:15px;margin:0 0 18px;color:var(--acc)}
 .priv{color:var(--mu);font-style:italic}
 .pb h3{font-size:19px;margin:22px 0 10px;color:var(--acc)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
@@ -290,19 +298,38 @@ const FIXF='https://docs.google.com/forms/d/e/1FAIpQLSf-Ppf7gncu7cVCqigWpGy0gAkn
 const FE={who:1645946275,name:1619909499,born:1859583390,died:870104306,bplace:70547761,dplace:206634727};
 const fixURL=id=>{const f=FIX[id]||ORIG[id];return FIXF+'&entry.'+FE.who+'='+encodeURIComponent(P[id].name+' (#'+id+')')+['name','born','died','bplace','dplace'].map(k=>'&entry.'+FE[k]+'='+encodeURIComponent(f[k]||'')).join('')};
 const FL=[['name','Full name'],['born','Born (year or date)'],['died','Died (year or date)'],['bplace','Birthplace'],['dplace','Death place']];
+/* story editing: sends the new text to the corrections form; apply-stories.py puts it on the site that night */
+const sent={},draft={};
+function editStory(id){const p=P[id],box=$('sbox');
+  box.innerHTML='<form class="sed"><label>Story<textarea maxlength="8000"></textarea></label><label>Your name (optional)<input maxlength="60" autocomplete="name"></label><div><button class="btn">Send</button><button type="button" class="btn ghost">Cancel</button></div><p role="status"></p></form>';
+  const f=box.firstChild,ta=f.querySelector('textarea'),nm=f.querySelector('input'),[go,no]=f.querySelectorAll('button'),say=f.querySelector('p'),was=sent[id]||p.story||'';
+  ta.value=draft[id]??was;ta.placeholder='Write what you know about '+nameOf(id)+'.';
+  const chk=()=>{const t=ta.value.trim();go.disabled=!t||t===was.trim()};chk();
+  ta.oninput=()=>{draft[id]=ta.value;chk()};
+  no.onclick=()=>{delete draft[id];openP(id)};
+  f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;say.textContent='Sending...';
+    const t=ta.value.trim(),d=new URLSearchParams();
+    d.set('entry.'+FE.who,p.name+' (#'+id+')');d.set('entry.'+FE.name,'STORY EDIT');d.set('entry.202886809',nm.value.trim());d.set('entry.1725482809',t.replace(/\s*\n/g,m=>' \u00b6'.repeat(Math.min(2,m.split('\n').length-1))+' '));
+    try{await fetch(FIXF.replace(/viewform.*/,'formResponse'),{method:'POST',mode:'no-cors',body:d});sent[id]=t;delete draft[id];if(cur===id)openP(id)}
+    catch(err){go.disabled=false;say.textContent='It could not be sent. Check your connection and try again.'}};
+  $('pbody').scrollTop=0;ta.focus({preventScroll:true})}
 function openP(id,go){const p=P[id];if(!p)return;cur=id;hots.forEach((h,i)=>h.classList.toggle('sel',i===id));
   $('pn').textContent=nameOf(id);$('pd').textContent=subLine(id);
   const imgs=p.docs.filter(d=>d.img),txts=p.docs.filter(d=>d.text);
   let h='';
   if(FIX[id])h+=`<p class="edited">Corrected${FIX[id].by?' by '+esc(FIX[id].by):''}${FIX[id].at?' on '+esc(new Date(FIX[id].at).toLocaleDateString()):''}.</p>`;
+  if(p.storyEdit)h+=`<p class="edited">Story edited${p.storyEdit.by?' by '+esc(p.storyEdit.by):''} on ${esc(new Date(p.storyEdit.at).toLocaleDateString())}.</p>`;
+  h+=`<div id="sbox">`+(sent[id]?'<p class="sent" role="status">Thank you. Your story was sent and will appear here tomorrow.</p>':'');
   h+=p.story?`<p class="story">${esc(p.story)}</p>`:(p.st==='l'?'<p class="priv">Living family.</p>':'<p class="priv">No records collected yet.</p>');
+  h+='</div>';
   if(imgs.length)h+=`<h3>Documents and photos (${imgs.length})</h3><div class="grid">${imgs.map((d,i)=>`<button class="doc" data-i="${i}"><img loading="lazy" src="${esc((window.TH&&TH[d.thumb])||d.thumb)}" alt=""><span>${esc(d.title)}</span></button>`).join('')}</div>`;
   if(txts.length)h+=`<h3>Index entries (${txts.length})</h3>${txts.map(d=>`<details class="txt"><summary>${esc(d.title)}</summary><pre>${esc(d.text)}</pre></details>`).join('')}`;
   if(p.docs.some(d=>d.note))h+='<p class="note">Some records came from Ancestry suggestions and were checked against known names, dates and places.</p>';
-  h+=`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${FORM+encodeURIComponent(p.name)}">+ Add a photo or document</a><a class="btn ghost" target="_blank" rel="noopener" href="${fixURL(id)}">Correct name, dates or places</a></div><p class="note">Corrections appear on the tree the next day.</p>`;
+  h+=`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${FORM+encodeURIComponent(p.name)}">+ Add a photo or document</a><a class="btn" target="_blank" rel="noopener" href="${fixURL(id)}">Correct name, dates or places</a><button class="btn" id="sedit">Edit story</button></div><p class="note">Changes appear on the tree the next day.</p>`;
 
   $('pbody').innerHTML=h;$('pbody').scrollTop=0;
   $('pbody').querySelectorAll('.doc').forEach(b=>b.onclick=()=>openL(imgs,+b.dataset.i));
+  $('sedit').onclick=()=>editStory(id);
   panel.classList.add('open');$('hint').style.opacity=0;
   try{history.replaceState(null,'','#p'+id)}catch(e){}
   if(go){const r=stage.getBoundingClientRect();s=Math.max(s,0.5);tx=r.width*0.35-p.cx*K*s;ty=r.height*0.4-p.cy*K*s;apply()}}
