@@ -30,3 +30,5 @@ The website draws the chart from bg-navy.svg / bg-maroon.svg (these same designs
 
 **Website only, 2026-12-22:** added a "Print to PDF" button. It loads print/navy.pdf or print/maroon.pdf, resizes it in the browser with lib/pdf-lib.min.js (still all vector) and downloads it. build-pdfs.py makes those two files from navy.svg, maroon.svg and people.js, including relatives' corrections ("fix") and gold dots; the nightly job runs it. Run make-pdfs.sh (which calls it) and commit navy.pdf and maroon.pdf after every print change, or the button gives out the old design. Jeffrey's leftover gold dot is dropped from the PDFs because he has no documents. Also fixed the chart background so it keeps its ?v= token (the colour code was dropping it, for both Navy and Maroon).
 Same day: the diamond at the Lawrence Albert Evans junction in bg-*.svg moved from x 621 to 625 to meet the line.
+
+**Website only, 2026-12-22 (later):** photo viewer opens every photo fitted to the screen, with pinch, scroll, tap and drag zoom that stops at the fitted size. On iPhone and iPad, Print to PDF opens the share menu instead of a preview.

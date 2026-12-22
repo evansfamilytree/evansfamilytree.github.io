@@ -101,9 +101,10 @@ button,input{font:inherit}
 .lbt b{flex:1;font-weight:500;font-size:15px}
 .lbt a{color:#e8c77f;font-size:14px}
 .lbt button,.lbn button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:20px;cursor:pointer}
-.lbi{flex:1;overflow:auto;display:grid;place-items:center;padding:8px}
-.lbi img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
-.lbi.big img{max-width:none;max-height:none;cursor:zoom-out}
+.lbi{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:zoom-in}
+.lbi img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+.lbi.big{cursor:grab}
+.lbt,.lbn{touch-action:manipulation}
 .lbn{display:flex;justify-content:center;gap:16px;padding:10px}
 .via{font-size:14px;color:#d9d4c7;white-space:nowrap}
 </style>
@@ -157,7 +158,7 @@ button,input{font:inherit}
       </div>
     </fieldset>
     <p class="pmsg" id="pmsg" role="status"></p>
-    <button class="btn" id="pgo">Download PDF</button>
+    <button class="btn" id="pgo">Print to PDF</button>
   </form>
 </dialog>
 
@@ -185,11 +186,12 @@ $('skin').onclick=()=>setSkin(document.documentElement.dataset.skin==='navy'?'ma
 const dlg=$('pdlg'),form=$('pform'),cw=$('cw'),ch=$('ch'),go=$('pgo'),msg=$('pmsg'),MAX=200;
 const num=v=>{v=v.trim().replace(',','.');return /^(\d+\.?\d*|\.\d+)$/.test(v)?+v:NaN};
 const trim=n=>String(+n.toFixed(2));
-let width=24,busy=false,lib=null;const files={};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let width=24,busy=false,lib=null,ready=null;const files={};
 const loadLib=()=>lib||(lib=new Promise((ok,no)=>{const e=document.createElement('script');e.src='lib/pdf-lib.min.js';e.onload=ok;e.onerror=()=>{lib=null;e.remove();no(new Error('lib'))};document.head.append(e)}));
 const loadPdf=k=>files[k]||(files[k]=fetch('print/'+k+'.pdf',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).catch(e=>{delete files[k];throw e}));
 const warm=()=>{loadLib().catch(()=>{});loadPdf(form.color.value).catch(()=>{})};
-const check=()=>{const c=form.size.value==='custom';$('cust').hidden=!c;if(!c)width=+form.size.value;
+const check=()=>{ready=null;const c=form.size.value==='custom';$('cust').hidden=!c;if(!c)width=+form.size.value;
   const ok=width>=.1&&width<=MAX;msg.textContent=c&&width>MAX?'The maximum width is '+MAX+' inches.':'';go.disabled=busy||!ok};
 form.addEventListener('change',e=>{if(e.target.name==='size'&&e.target.value==='custom'){cw.value=trim(width);ch.value=trim(width/1.5)}if(e.target.name)check();if(e.target.name==='color')warm()});
 cw.oninput=()=>{width=num(cw.value);ch.value=width>0?trim(width/1.5):'';check()};
@@ -198,15 +200,19 @@ $('pdfb').onclick=()=>{form.color.value=document.documentElement.dataset.skin;ch
 $('pdx').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
 dlg.addEventListener('keydown',e=>e.stopPropagation());
-form.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;
+/* iPhone and iPad: hand the file to the share menu (Save to Files, Print, Mail). Everything else downloads it. */
+const share=async f=>{try{await navigator.share({files:[f]});dlg.close()}catch(e){if(e.name==='AbortError')return;ready=f;msg.textContent='Your PDF is ready. Tap Print to PDF again to save it.'}};
+form.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;if(ready){const f=ready;ready=null;msg.textContent='';return share(f)}
   const k=form.color.value,w=width,h=w/1.5;busy=true;check();msg.textContent='Making your PDF...';let end='';
   try{
     const [,src]=await Promise.all([loadLib(),loadPdf(k)]);
     const doc=await PDFLib.PDFDocument.create(),[pg]=await doc.embedPdf(src);
     doc.setTitle('The Evans Family Tree');
     doc.addPage([w*72,h*72]).drawPage(pg,{x:0,y:0,width:w*72,height:h*72});
-    const url=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'})),a=document.createElement('a'),t=new Date(),p=n=>String(n).padStart(2,'0');
-    a.href=url;a.download=`${p(t.getFullYear()%100)}${p(t.getMonth()+1)}${p(t.getDate())} - Evans Family Tree - ${k==='navy'?'Navy':'Maroon'} - ${trim(w)} x ${trim(h)}.pdf`;
+    const t=new Date(),p=n=>String(n).padStart(2,'0');
+    const name=`${p(t.getFullYear()%100)}${p(t.getMonth()+1)}${p(t.getDate())} - Evans Family Tree - ${k==='navy'?'Navy':'Maroon'} - ${trim(w)} x ${trim(h)}.pdf`,file=new File([await doc.save()],name,{type:'application/pdf'});
+    if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){busy=false;check();return share(file)}
+    const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   }catch(err){end='The PDF could not be made. Check your connection and try again.'}
   busy=false;check();if(end)msg.textContent=end;else dlg.close()};
@@ -311,11 +317,33 @@ dbReady.then(d=>{if(!d)return;
     Object.keys(FIX).forEach(k=>{if(!seen.has(+k))applyFix(+k,null)})},()=>{})});
 /* lightbox */
 let LB=[],li=0;
-function showL(){const d=LB[li];$('lbimg').src=d.img;$('lbimg').alt=d.title;$('lbtitle').textContent=d.title+(d.date?' ('+d.date+')':'');const a=$('lbsrc');a.style.display=d.src?'':'none';a.href=d.src||'#';const v=$('lbvia');v.textContent=d.via?'Source: '+d.via:'';v.style.display=d.via?'':'none';$('lbi').classList.remove('big')}
+function showL(){const d=LB[li];const im=$('lbimg');im.style.visibility='hidden';im.src=d.img;$('lbimg').alt=d.title;$('lbtitle').textContent=d.title+(d.date?' ('+d.date+')':'');const a=$('lbsrc');a.style.display=d.src?'':'none';a.href=d.src||'#';const v=$('lbvia');v.textContent=d.via?'Source: '+d.via:'';v.style.display=d.via?'':'none'}
 function openL(list,i){LB=list;li=i;showL();$('lb').classList.add('open')}
 const closeL=()=>$('lb').classList.remove('open');
 $('lbx').onclick=closeL;$('lbp').onclick=()=>{li=(li-1+LB.length)%LB.length;showL()};$('lbnx').onclick=()=>{li=(li+1)%LB.length;showL()};
-$('lbimg').onclick=()=>$('lbi').classList.toggle('big');
+/* photo zoom: opens fitted to the screen; pinch, scroll or tap to zoom, drag to move, never smaller than fitted */
+{
+const box=$('lbi'),im=$('lbimg');let z=1,x=0,y=0,f=1;
+const size=()=>{const b=box.getBoundingClientRect();f=Math.min((b.width-16)/im.naturalWidth,(b.height-16)/im.naturalHeight,1);return b};
+const put=b=>{const w=im.naturalWidth*z,h=im.naturalHeight*z;
+  x=w<=b.width?(b.width-w)/2:Math.min(0,Math.max(b.width-w,x));y=h<=b.height?(b.height-h)/2:Math.min(0,Math.max(b.height-h,y));
+  im.style.transform=`translate(${x}px,${y}px) scale(${z})`;box.classList.toggle('big',z>f*1.01)};
+const fitP=()=>{if(!im.naturalWidth)return;const b=size();z=f;put(b);im.style.visibility=''};
+const zoom=(k,cx,cy)=>{if(!im.naturalWidth)return;const b=size(),n=Math.max(f,Math.min(Math.max(3,f*6),z*k));cx-=b.left;cy-=b.top;x=cx-(cx-x)*n/z;y=cy-(cy-y)*n/z;z=n;put(b)};
+im.onload=fitP;window.addEventListener('resize',()=>{if($('lb').classList.contains('open'))fitP()});
+$('lb').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
+const pt=new Map();let gap=0,mv=0;
+box.addEventListener('pointerdown',e=>{if(!pt.size)mv=0;pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0;box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pt.size===1){x+=e.clientX-o[0];y+=e.clientY-o[1];mv+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1]);put(box.getBoundingClientRect())}
+  else if(pt.size===2){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(d/gap,(a[0]+b[0])/2,(a[1]+b[1])/2);gap=d;mv+=10}});
+const end=e=>{pt.delete(e.pointerId);gap=0};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+box.addEventListener('click',e=>{if(mv>8)return;if(z>f*1.01)fitP();else zoom(Math.max(2.5,1/f),e.clientX,e.clientY)});
+/* Safari on a Mac sends trackpad pinches as gesture events */
+const pinch=(el,go,busy)=>{let g=1;el.addEventListener('gesturestart',e=>{e.preventDefault();g=1});el.addEventListener('gesturechange',e=>{e.preventDefault();if(!busy())go(e.scale/g,e.clientX,e.clientY);g=e.scale});el.addEventListener('gestureend',e=>e.preventDefault())};
+pinch($('lb'),zoom,()=>pt.size);
+pinch(stage,(k,cx,cy)=>{const b=stage.getBoundingClientRect();zoomAt(k,cx-b.left,cy-b.top)},()=>pts.size);
+}
 document.addEventListener('keydown',e=>{if($('lb').classList.contains('open')){if(e.key==='Escape')closeL();if(e.key==='ArrowLeft')$('lbp').click();if(e.key==='ArrowRight')$('lbnx').click()}else if(e.key==='Escape'&&e.target.tagName!=='INPUT')$('px').click()});
 
 /* search */
