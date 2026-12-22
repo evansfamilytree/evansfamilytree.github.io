@@ -32,7 +32,29 @@ button,input{font:inherit}
 .skin{display:flex;align-items:center;gap:7px;padding:0 12px;font-size:14px!important}
 .skin i{width:14px;height:14px;border-radius:50%;background:#503C44;box-shadow:0 0 0 2px var(--acc)}
 :root[data-skin=maroon] .skin i{background:#12253C}
-@media(max-width:640px){.tools .z{display:none}.skin b{display:none}}
+.pdfb{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;font-size:14px!important;font-weight:600;white-space:nowrap}
+.pdfb svg{width:17px;height:17px;flex:none}
+@media(max-width:640px){.tools .z{display:none}.skin b,.pdfb b{display:none}.pdfb{padding:0}}
+.pdlg{width:min(400px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--tx);padding:20px 22px 22px;box-shadow:0 12px 50px #0008}
+.pdlg::backdrop{background:#0009}
+.pdlg h2{font-size:24px;line-height:1.2;padding-right:44px}
+.pdlg fieldset{border:0;padding:0;margin:18px 0 0}
+.pdlg legend{padding:0;margin-bottom:8px;color:var(--acc)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.opts label.wide{grid-column:1/-1}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.opts label:has(:checked){box-shadow:inset 0 0 0 2px var(--acc)}
+.opts label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.opts i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px var(--acc)}
+.cust{display:flex;align-items:flex-end;gap:10px;margin-top:12px}
+.cust[hidden]{display:none}
+.cust label{flex:1;font-size:14px;color:var(--mu)}
+.cust input{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:var(--tx);padding:0 12px;font-size:16px}
+.cust span{padding-bottom:10px}
+.pmsg{min-height:22px;margin:10px 0 8px;font-size:14px;color:var(--mu)}
+.pdlg .btn{width:100%;justify-content:center}
+.pdlg .btn:disabled{opacity:.5;cursor:default}
 
 .stage{position:fixed;inset:60px 0 0 0;overflow:hidden;touch-action:none;cursor:grab;background:var(--bg)}
 .stage.drag{cursor:grabbing}
@@ -91,6 +113,7 @@ button,input{font:inherit}
   <div class="search"><input id="q" type="search" placeholder="Find a person" autocomplete="off" aria-label="Find a person"><div class="res" id="res"></div></div>
   <div class="tools" style="margin-left:auto">
     <button id="skin" class="skin" aria-label="Switch colours"><i></i><b id="skinl">Maroon</b></button>
+    <button id="pdfb" class="pdfb" aria-label="Print to PDF"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v10M6 8.8l4 4 4-4M3 13.5v3.2h14v-3.2"/></svg><b>Print to PDF</b></button>
     <button id="zin" class="z" aria-label="Zoom in">+</button><button id="zout" class="z" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Show whole tree">&#8689;</button>
   </div>
 </header>
@@ -111,6 +134,33 @@ button,input{font:inherit}
   <div class="lbn"><button id="lbp" aria-label="Previous">&#8249;</button><button id="lbnx" aria-label="Next">&#8250;</button></div>
 </div>
 
+<dialog class="pdlg" id="pdlg" aria-labelledby="pdt">
+  <form id="pform" novalidate>
+    <h2 id="pdt">Print to PDF</h2><button type="button" class="x" id="pdx" aria-label="Close">&times;</button>
+    <fieldset><legend>Size in inches</legend>
+      <div class="opts">
+        <label><input type="radio" name="size" value="18">18 x 12</label>
+        <label><input type="radio" name="size" value="24" checked>24 x 16</label>
+        <label><input type="radio" name="size" value="30">30 x 20</label>
+        <label><input type="radio" name="size" value="36">36 x 24</label>
+        <label class="wide"><input type="radio" name="size" value="custom">Custom</label>
+      </div>
+      <div class="cust" id="cust" hidden>
+        <label>Width<input id="cw" type="text" inputmode="decimal" autocomplete="off"></label><span>x</span>
+        <label>Height<input id="ch" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Color</legend>
+      <div class="opts">
+        <label><input type="radio" name="color" value="navy"><i style="background:#12253C"></i>Navy</label>
+        <label><input type="radio" name="color" value="maroon"><i style="background:#503C44"></i>Maroon</label>
+      </div>
+    </fieldset>
+    <p class="pmsg" id="pmsg" role="status"></p>
+    <button class="btn" id="pgo">Download PDF</button>
+  </form>
+</dialog>
+
 <script src="people.js?v=2612182324"></script>
 <script src="thumbs1.js?v=2612182324"></script><script src="thumbs2.js?v=2612182324"></script><script src="thumbs3.js?v=2612182324"></script><script src="thumbs4.js?v=2612182324"></script>
 <script>
@@ -123,11 +173,44 @@ img.width=W;img.height=H;ov.setAttribute('width',W);ov.setAttribute('height',H);
 layer.style.width=W+'px';layer.style.height=H+'px';
 
 /* colour scheme */
-const setSkin=k=>{document.documentElement.dataset.skin=k;img.src='bg-'+k+'.svg';$('skinl').textContent=k==='navy'?'Maroon':'Navy';try{localStorage.setItem('evans-skin',k)}catch(e){}};
+const bgv=(img.getAttribute('src').match(/\?v=\d+/)||[''])[0];
+const setSkin=k=>{document.documentElement.dataset.skin=k;img.src='bg-'+k+'.svg'+bgv;$('skinl').textContent=k==='navy'?'Maroon':'Navy';try{localStorage.setItem('evans-skin',k)}catch(e){}};
 let sk='navy';try{sk=localStorage.getItem('evans-skin')||'navy'}catch(e){}
 if(/^#?maroon/.test(location.hash))sk='maroon';
 setSkin(sk==='maroon'?'maroon':'navy');
 $('skin').onclick=()=>setSkin(document.documentElement.dataset.skin==='navy'?'maroon':'navy');
+
+/* print to PDF: resizes print/navy.pdf or print/maroon.pdf in the browser, all vector */
+{
+const dlg=$('pdlg'),form=$('pform'),cw=$('cw'),ch=$('ch'),go=$('pgo'),msg=$('pmsg'),MAX=200;
+const num=v=>{v=v.trim().replace(',','.');return /^(\d+\.?\d*|\.\d+)$/.test(v)?+v:NaN};
+const trim=n=>String(+n.toFixed(2));
+let width=24,busy=false,lib=null;const files={};
+const loadLib=()=>lib||(lib=new Promise((ok,no)=>{const e=document.createElement('script');e.src='lib/pdf-lib.min.js';e.onload=ok;e.onerror=()=>{lib=null;e.remove();no(new Error('lib'))};document.head.append(e)}));
+const loadPdf=k=>files[k]||(files[k]=fetch('print/'+k+'.pdf',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).catch(e=>{delete files[k];throw e}));
+const warm=()=>{loadLib().catch(()=>{});loadPdf(form.color.value).catch(()=>{})};
+const check=()=>{const c=form.size.value==='custom';$('cust').hidden=!c;if(!c)width=+form.size.value;
+  const ok=width>=.1&&width<=MAX;msg.textContent=c&&width>MAX?'The maximum width is '+MAX+' inches.':'';go.disabled=busy||!ok};
+form.addEventListener('change',e=>{if(e.target.name==='size'&&e.target.value==='custom'){cw.value=trim(width);ch.value=trim(width/1.5)}if(e.target.name)check();if(e.target.name==='color')warm()});
+cw.oninput=()=>{width=num(cw.value);ch.value=width>0?trim(width/1.5):'';check()};
+ch.oninput=()=>{width=num(ch.value)*1.5;cw.value=width>0?trim(width):'';check()};
+$('pdfb').onclick=()=>{form.color.value=document.documentElement.dataset.skin;check();dlg.showModal();warm()};
+$('pdx').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
+dlg.addEventListener('keydown',e=>e.stopPropagation());
+form.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;
+  const k=form.color.value,w=width,h=w/1.5;busy=true;check();msg.textContent='Making your PDF...';let end='';
+  try{
+    const [,src]=await Promise.all([loadLib(),loadPdf(k)]);
+    const doc=await PDFLib.PDFDocument.create(),[pg]=await doc.embedPdf(src);
+    doc.setTitle('The Evans Family Tree');
+    doc.addPage([w*72,h*72]).drawPage(pg,{x:0,y:0,width:w*72,height:h*72});
+    const url=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'})),a=document.createElement('a'),t=new Date(),p=n=>String(n).padStart(2,'0');
+    a.href=url;a.download=`${p(t.getFullYear()%100)}${p(t.getMonth()+1)}${p(t.getDate())} - Evans Family Tree - ${k==='navy'?'Navy':'Maroon'} - ${trim(w)} x ${trim(h)}.pdf`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(err){end='The PDF could not be made. Check your connection and try again.'}
+  busy=false;check();if(end)msg.textContent=end;else dlg.close()};
+}
 
 /* pan and zoom */
 let s=1,tx=0,ty=0;

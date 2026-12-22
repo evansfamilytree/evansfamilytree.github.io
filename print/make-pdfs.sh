@@ -4,3 +4,6 @@
 d=$(date +%y%m%d)
 rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 navy.svg -o "$d - Evans Family Tree v19 - Navy.pdf"
 rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 maroon.svg -o "$d - Evans Family Tree v19 - Maroon.pdf"
+# The website's "Print to PDF" button resizes these two. Commit them after every print change.
+rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 navy.svg -o navy.pdf
+rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 maroon.svg -o maroon.pdf
