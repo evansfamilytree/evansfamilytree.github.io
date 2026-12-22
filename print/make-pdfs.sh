@@ -1,9 +1,8 @@
 #!/bin/sh
-# Builds the two print PDFs (1728 x 1152 pt, 24 x 16 in) from the SVG sources.
-# Needs rsvg-convert (librsvg). Run from this folder.
+# Builds the PDFs from navy.svg, maroon.svg and people.js (see build-pdfs.py): navy.pdf and maroon.pdf,
+# used by the website's "Print to PDF" button, plus dated copies to send. 1728 x 1152 pt, 24 x 16 in.
+# Commit navy.pdf and maroon.pdf after every print change; do not commit the dated copies.
+cd "$(dirname "$0")" && python3 build-pdfs.py || exit 1
 d=$(date +%y%m%d)
-rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 navy.svg -o "$d - Evans Family Tree v19 - Navy.pdf"
-rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 maroon.svg -o "$d - Evans Family Tree v19 - Maroon.pdf"
-# The website's "Print to PDF" button resizes these two. Commit them after every print change.
-rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 navy.svg -o navy.pdf
-rsvg-convert -f pdf --dpi-x 72 --dpi-y 72 maroon.svg -o maroon.pdf
+cp navy.pdf "$d - Evans Family Tree v19 - Navy.pdf"
+cp maroon.pdf "$d - Evans Family Tree v19 - Maroon.pdf"
