@@ -34,3 +34,5 @@ Same day: the diamond at the Lawrence Albert Evans junction in bg-*.svg moved fr
 **Website only, 2026-12-22 (later):** photo viewer opens every photo fitted to the screen, with pinch, scroll, tap and drag zoom that stops at the fitted size. On iPhone and iPad, Print to PDF opens the share menu instead of a preview.
 
 **Website only, 2026-12-22 (evening):** three matching buttons on each person: add a photo or document, correct name/dates/places, edit story. Edit story sends the text to the corrections form (Full name = STORY EDIT) and apply-stories.py, run by the nightly job, puts it on the site and keeps every earlier version in stories-log.json.
+
+**Website only, 2026-12-22 (privacy):** Social Security numbers covered on 9 documents, plus living relatives' addresses and birth month/day on 4 (files media/*_r.jpg). Unmarked originals were removed from the site; they are still in the Family Tree folder on the Mac and in the git history. Do not put them back.
