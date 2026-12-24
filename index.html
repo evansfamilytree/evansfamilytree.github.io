@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="navy">
+<html lang="en" data-skin="maroon">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#42313a">
+<script>
+/* maroon by default; a colour the visitor chose is applied before anything is drawn, because Safari colours its bars from the first background it sees */
+(()=>{let k='maroon';try{if(localStorage.getItem('evans-color')==='navy')k='navy'}catch(e){}
+if(/^#?maroon/.test(location.hash))k='maroon';document.documentElement.dataset.skin=k;
+if(k==='navy')document.querySelector('meta[name=theme-color]').content='#0e1e31'})();
+</script>
 <title>The Evans Family Tree</title>
 <meta name="claude:search" content="An interactive family tree. Visitors pan and zoom a dark heirloom-style chart of ten generations, switch between navy and maroon colour schemes, and tap any person to open a panel with dates, places, a short life story and a gallery of records and photographs. Relatives can send corrections to names, dates and places through a form. Works like a genealogy viewer on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +20,7 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Lora,Georgia,serif;overflow:hidden}
 h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}
 button,input{font:inherit}
@@ -121,14 +129,14 @@ button,input{font:inherit}
 <header class="top">
   <div class="search"><input id="q" type="search" placeholder="Find a person" autocomplete="off" aria-label="Find a person"><div class="res" id="res"></div></div>
   <div class="tools" style="margin-left:auto">
-    <button id="skin" class="skin" aria-label="Switch colours"><i></i><b id="skinl">Maroon</b></button>
+    <button id="skin" class="skin" aria-label="Switch colours"><i></i><b id="skinl">Navy</b></button>
     <button id="pdfb" class="pdfb" aria-label="Print to PDF"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v10M6 8.8l4 4 4-4M3 13.5v3.2h14v-3.2"/></svg><b>Print to PDF</b></button>
     <button id="zin" class="z" aria-label="Zoom in">+</button><button id="zout" class="z" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Show whole tree">&#8689;</button>
   </div>
 </header>
 
 <main class="stage" id="stage" aria-label="Family tree chart">
-  <div class="layer" id="layer"><img id="chart" src="bg-navy.svg?v=2612221753" alt=""><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="layer" id="layer"><img id="chart" src="bg-maroon.svg?v=2612221753" alt=""><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
 </main>
 <div class="hint" id="hint"><i></i>Tap a person. Gold dots have photos or documents.</div>
 
@@ -183,11 +191,12 @@ layer.style.width=W+'px';layer.style.height=H+'px';
 
 /* colour scheme */
 const bgv=(img.getAttribute('src').match(/\?v=\d+/)||[''])[0];
-const setSkin=k=>{document.documentElement.dataset.skin=k;img.src='bg-'+k+'.svg'+bgv;$('skinl').textContent=k==='navy'?'Maroon':'Navy';try{localStorage.setItem('evans-skin',k)}catch(e){}};
-let sk='navy';try{sk=localStorage.getItem('evans-skin')||'navy'}catch(e){}
-if(/^#?maroon/.test(location.hash))sk='maroon';
-setSkin(sk==='maroon'?'maroon':'navy');
-$('skin').onclick=()=>setSkin(document.documentElement.dataset.skin==='navy'?'maroon':'navy');
+const setSkin=k=>{document.documentElement.dataset.skin=k;const u='bg-'+k+'.svg'+bgv;if(img.getAttribute('src')!==u)img.src=u;$('skinl').textContent=k==='navy'?'Maroon':'Navy';
+  document.querySelector('meta[name=theme-color]').content=k==='navy'?'#0e1e31':'#42313a'};
+setSkin(document.documentElement.dataset.skin);
+$('skin').onclick=()=>{const k=document.documentElement.dataset.skin==='navy'?'maroon':'navy',c=k==='navy'?'#12253C':'#503C44';setSkin(k);try{localStorage.setItem('evans-color',k)}catch(e){}
+  /* make Safari read the new background for the area behind its bars */
+  document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c;stage.style.display='none';void document.body.offsetHeight;requestAnimationFrame(()=>{stage.style.display=''})};
 
 /* print to PDF: resizes print/navy.pdf or print/maroon.pdf in the browser, all vector */
 {
