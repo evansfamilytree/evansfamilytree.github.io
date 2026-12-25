@@ -89,8 +89,14 @@ button,input{font:inherit}
 .story{font-size:17px;margin:0 0 22px;white-space:pre-line;overflow-wrap:anywhere}
 .sed{display:flex;flex-direction:column;gap:12px;margin:0 0 22px}
 .sed label{font-size:14px;color:var(--mu)}
-.sed textarea,.sed input{display:block;width:100%;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:var(--tx);padding:10px 12px;font:16px/1.5 Lora,Georgia,serif}
+.sed select,.sed textarea,.sed input{display:block;width:100%;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:var(--tx);padding:10px 12px;font:16px/1.5 Lora,Georgia,serif}
 .sed textarea{min-height:240px;resize:vertical}
+.sed textarea.short{min-height:84px}
+.sed select{height:46px;background:var(--card)}
+.sed h3{margin:0}
+.sed .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sed .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--tx);cursor:pointer}
+.sed .chk input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
 .sed div{display:flex;gap:10px}
 .sed .btn:disabled{opacity:.5;cursor:default}
 .sed p{margin:0;font-size:14px;color:var(--mu)}
@@ -322,6 +328,20 @@ function editStory(id){const p=P[id],box=$('sbox');
     try{await fetch(FIXF.replace(/viewform.*/,'formResponse'),{method:'POST',mode:'no-cors',body:d});sent[id]=t;delete draft[id];if(cur===id)openP(id)}
     catch(err){go.disabled=false;say.textContent='It could not be sent. Check your connection and try again.'}};
   $('pbody').scrollTop=0;ta.focus({preventScroll:true})}
+/* new relatives: sends a request to the corrections form (Full name = ADD FAMILY MEMBER); nothing changes until Jeff approves the drawing */
+const asked={};
+function addMember(id){const p=P[id],box=$('sbox'),who=esc(nameOf(id));
+  box.innerHTML=`<form class="sed"><h3>Add a relative of ${who}</h3><label>This person is ${who}'s<select><option value="">Choose one</option><option>Parent</option><option>Sibling</option><option>Spouse or partner</option><option>Child</option><option>Other relative</option></select></label><label>Full name<input name="n" maxlength="100" autocomplete="off"></label><label class="chk"><input type="checkbox" name="l">This person is living</label><div class="two"><label>Born (year or date)<input name="b" maxlength="40" autocomplete="off"></label><label>Died (year or date)<input name="d" maxlength="40" autocomplete="off"></label><label>Birthplace<input name="bp" maxlength="80" autocomplete="off"></label><label>Death place<input name="dp" maxlength="80" autocomplete="off"></label></div><label>Anything else we should know? (optional)<textarea class="short" maxlength="1000"></textarea></label><label>Your name (optional)<input name="y" maxlength="60" autocomplete="name"></label><div><button class="btn">Send request</button><button type="button" class="btn ghost">Cancel</button></div><p role="status"></p></form>`;
+  const f=box.firstChild,el=n=>f.querySelector(`[name=${n}]`),v=n=>el(n).value.trim(),rel=f.querySelector('select'),ta=f.querySelector('textarea'),[go,no]=f.querySelectorAll('button'),say=f.querySelector('p');
+  const chk=()=>{go.disabled=!(rel.value&&v('n'));for(const n of['d','dp']){el(n).disabled=el('l').checked;if(el('l').checked)el(n).value=''}};chk();f.oninput=chk;f.onchange=chk;
+  no.onclick=()=>openP(id);
+  f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;say.textContent='Sending...';
+    const d=new URLSearchParams(),one=t=>t.replace(/\s*[\n\u00b6]\s*/g,' ').trim(),set=(k,t)=>d.set('entry.'+k,t);
+    set(FE.who,p.name+' (#'+id+')');set(FE.name,'ADD FAMILY MEMBER');set(FE.born,v('b'));set(FE.died,v('d'));set(FE.bplace,v('bp'));set(FE.dplace,v('dp'));set(202886809,v('y'));
+    set(1725482809,`Relation: ${rel.value} \u00b6 Name: ${one(v('n'))} \u00b6 Living: ${el('l').checked?'yes':'not marked'} \u00b6 Notes: ${one(ta.value)}`);
+    try{await fetch(FIXF.replace(/viewform.*/,'formResponse'),{method:'POST',mode:'no-cors',body:d});asked[id]=1;if(cur===id)openP(id)}
+    catch(err){go.disabled=false;say.textContent='It could not be sent. Check your connection and try again.'}};
+  $('pbody').scrollTop=0;rel.focus({preventScroll:true})}
 function openP(id,go){const p=P[id];if(!p)return;cur=id;hots.forEach((h,i)=>h.classList.toggle('sel',i===id));
   $('pn').textContent=nameOf(id);$('pd').textContent=subLine(id);
   const imgs=p.docs.filter(d=>d.img),txts=p.docs.filter(d=>d.text);
@@ -329,16 +349,18 @@ function openP(id,go){const p=P[id];if(!p)return;cur=id;hots.forEach((h,i)=>h.cl
   if(FIX[id])h+=`<p class="edited">Corrected${FIX[id].by?' by '+esc(FIX[id].by):''}${FIX[id].at?' on '+esc(new Date(FIX[id].at).toLocaleDateString()):''}.</p>`;
   if(p.storyEdit)h+=`<p class="edited">Story edited${p.storyEdit.by?' by '+esc(p.storyEdit.by):''} on ${esc(new Date(p.storyEdit.at).toLocaleDateString())}.</p>`;
   h+=`<div id="sbox">`+(sent[id]?'<p class="sent" role="status">Thank you. Your story was sent and will appear here tomorrow.</p>':'');
+  if(asked[id])h+='<p class="sent" role="status">Thank you. Your request was sent and will be reviewed.</p>';
   h+=p.story?`<p class="story">${esc(p.story)}</p>`:(p.st==='l'?'<p class="priv">Living family.</p>':'<p class="priv">No records collected yet.</p>');
   h+='</div>';
   if(imgs.length)h+=`<h3>Documents and photos (${imgs.length})</h3><div class="grid">${imgs.map((d,i)=>`<button class="doc" data-i="${i}"><img loading="lazy" src="${esc((window.TH&&TH[d.thumb])||d.thumb)}" alt=""><span>${esc(d.title)}</span></button>`).join('')}</div>`;
   if(txts.length)h+=`<h3>Index entries (${txts.length})</h3>${txts.map(d=>`<details class="txt"><summary>${esc(d.title)}</summary><pre>${esc(d.text)}</pre></details>`).join('')}`;
   if(p.docs.some(d=>d.note))h+='<p class="note">Some records came from Ancestry suggestions and were checked against known names, dates and places.</p>';
-  h+=`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${FORM+encodeURIComponent(p.name)}">+ Add a photo or document</a><a class="btn" target="_blank" rel="noopener" href="${fixURL(id)}">Correct name, dates or places</a><button class="btn" id="sedit">Edit story</button></div><p class="note">Changes appear on the tree the next day.</p>`;
+  h+=`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${FORM+encodeURIComponent(p.name)}">+ Add a photo or document</a><a class="btn" target="_blank" rel="noopener" href="${fixURL(id)}">Correct name, dates or places</a><button class="btn" id="sedit">Edit story</button><button class="btn" id="fadd">Add a family member</button></div><p class="note">Changes appear on the tree the next day. New family members are reviewed first.</p>`;
 
   $('pbody').innerHTML=h;$('pbody').scrollTop=0;
   $('pbody').querySelectorAll('.doc').forEach(b=>b.onclick=()=>openL(imgs,+b.dataset.i));
   $('sedit').onclick=()=>editStory(id);
+  $('fadd').onclick=()=>addMember(id);
   panel.classList.add('open');$('hint').style.opacity=0;
   try{history.replaceState(null,'','#p'+id)}catch(e){}
   if(go){const r=stage.getBoundingClientRect();s=Math.max(s,0.5);tx=r.width*0.35-p.cx*K*s;ty=r.height*0.4-p.cy*K*s;apply()}}

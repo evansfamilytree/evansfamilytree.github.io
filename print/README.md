@@ -38,3 +38,5 @@ Same day: the diamond at the Lawrence Albert Evans junction in bg-*.svg moved fr
 **Website only, 2026-12-22 (privacy):** Social Security numbers covered on 9 documents, plus living relatives' addresses and birth month/day on 4 (files media/*_r.jpg). Unmarked originals were removed from the site; they are still in the Family Tree folder on the Mac and in the git history. Do not put them back.
 
 **Website only, 2026-12-24:** maroon is the default colour. The colour is set in the page head before anything is drawn (Safari kept navy behind its bottom bar). A visitor's choice is saved as evans-color only when they tap the colour button; the older evans-skin value is ignored because it was saved for everyone.
+
+**Website only, 2026-12-24 (evening):** "Add a family member" button. It sends a request to the corrections form (Full name = ADD FAMILY MEMBER). The nightly job draws the person in a draft copy with add-person.py and shows Jeff; nothing is published until he approves. build-pdfs.py now draws people marked "added".

@@ -89,16 +89,16 @@ def build(skin, people, out):
         for p in people:
             cx, cy = p['cx'], p['cy']
             dot = lambda x, y: f'<circle cx="{x:.3f}" cy="{y:.3f}" r="1.55" fill="{C["gd"]}"/>'
-            if not (p.get('fix') and 'name' in p['fix']):
+            if not (p.get('fix') and 'name' in p['fix']) and not p.get('added'):
                 if p['docs'] and not base.marker(p, 1):
                     l = p['L'][0]; add.append(dot(cx + tw(l[0], l[2]) / 2 + 4, cy + l[1] - 3.1)); notes.append(f'{p["name"]}: gold dot added')
                 elif not p['docs'] and base.marker(p, 1):
                     cut += base.marker(p, 1); notes.append(f'{p["name"]}: gold dot removed')
                 continue
-            found = base.letters(p)
+            found = [] if p.get('added') else base.letters(p)   # people added later are not in the original print files
             for l, f in zip(p['L'], found):
                 if len(f) != len(l[0]): sys.exit(f'STOP: {skin}: {p["name"]}: line "{l[0]}" does not match the print file ({len(f)} letters found). PDFs not changed.')
-            cut += [x for f in found for x in f] + base.marker(p, -1) + base.marker(p, 1)
+            if not p.get('added'): cut += [x for f in found for x in f] + base.marker(p, -1) + base.marker(p, 1)
             L = lines_for(p); hw = max(tw(l[0], l[2]) for l in L) / 2
             box = im.crop((int(cx - hw), int(cy + L[0][1] - 8), int(cx + hw), int(cy + L[-1][1] + 3)))
             bg = '#%02x%02x%02x' % max(box.getcolors(1 << 24))[1]
@@ -115,7 +115,7 @@ def build(skin, people, out):
             elif p['st'] == 'p': add.append(f'<circle fill="none" stroke="{C["mk"]}" stroke-width=".7" cx="{x-4:.3f}" cy="{y:.3f}" r="1.55"/>')
             elif p['st'] == 'a': add.append(f'<rect fill="{C["mk"]}" x="{x-5.6:.3f}" y="{y-1.6:.3f}" width="3.2" height="3.2"/>')
             if p['docs']: add.append(dot(cx + w + 4, y))
-            notes.append(f'{p["name"]}: redrawn from correction')
+            notes.append(p['name'] + (': added relative' if p.get('added') else ': redrawn from correction'))
         s = base.svg
         for a, b in sorted(set(cut), reverse=True): s = s[:a] + s[b:]
         i = s.rindex('</svg>'); s = s[:i] + '\n'.join(add) + '\n' + s[i:]
