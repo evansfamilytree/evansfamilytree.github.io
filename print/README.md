@@ -1,6 +1,6 @@
 # Print files for the Evans family tree
 
-navy.svg and maroon.svg are the sources for the two printed posters (current version v19, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
+navy.svg and maroon.svg are the sources for the two printed posters (current version v20, 1728 x 1152 pt). make-pdfs.sh turns them into PDFs. Always build and deliver both, Navy and Maroon.
 
 How the SVGs are built: they were converted from the v13 PDFs with pdftocairo, so text is drawn as glyph references (`<use xlink:href="#glyph-..." x= y=>`, x and y are the glyph origin and baseline in page points) and shapes as paths. Some stroked paths carry `transform="matrix(1, 0, 0, -1, 0, 1152)"`, so their y values are flipped (page y = 1152 - y).
 
@@ -40,3 +40,5 @@ Same day: the diamond at the Lawrence Albert Evans junction in bg-*.svg moved fr
 **Website only, 2026-12-24:** maroon is the default colour. The colour is set in the page head before anything is drawn (Safari kept navy behind its bottom bar). A visitor's choice is saved as evans-color only when they tap the colour button; the older evans-skin value is ignored because it was saved for everyone.
 
 **Website only, 2026-12-24 (evening):** "Add a family member" button. It sends a request to the corrections form (Full name = ADD FAMILY MEMBER). The nightly job draws the person in a draft copy with add-person.py and shows Jeff; nothing is published until he approves. build-pdfs.py now draws people marked "added".
+
+**v20, 2026-12-25:** Michelle Sylvester added as a child of Dorothy Diane Tippett (requested through the website, approved by Jeff). Carolyn Sue Tippett and Teresa Stannart renamed by family corrections. Website, Navy and Maroon.
