@@ -108,5 +108,27 @@
   "at": 1798324281636,
   "row": "chat 2026-12-26 Camryn",
   "note": "Spelling confirmed by Jeff in chat"
+ },
+ {
+  "pid": 83,
+  "person": "Madison",
+  "before": {
+   "name": "Madison",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "after": {
+   "name": "Madisyn",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "by": "Jeff",
+  "at": 1798324617132,
+  "row": "chat 2026-12-26 Madisyn",
+  "note": "Spelling confirmed by Jeff in chat"
  }
 ]
