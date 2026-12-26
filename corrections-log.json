@@ -86,5 +86,27 @@
   "at": 1798242800000,
   "row": "12/25/2026 18:53:20",
   "note": ""
+ },
+ {
+  "pid": 85,
+  "person": "Cameron",
+  "before": {
+   "name": "Cameron",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "after": {
+   "name": "Camryn",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "by": "Jeff",
+  "at": 1798324284545,
+  "row": "chat 2026-12-26 Camryn",
+  "note": "Spelling confirmed by Jeff in chat"
  }
 ]
