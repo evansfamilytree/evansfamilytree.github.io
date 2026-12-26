@@ -42,5 +42,49 @@
   "at": 1798163109000,
   "row": "12/24/2026 20:45:09",
   "note": ""
+ },
+ {
+  "pid": 92,
+  "person": "Teresa Stannard",
+  "before": {
+   "name": "Teresa Stannart",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "after": {
+   "name": "Teresa Stanneart",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "by": "",
+  "at": 1798242733000,
+  "row": "12/25/2026 18:52:13",
+  "note": ""
+ },
+ {
+  "pid": 88,
+  "person": "Adeline Rose",
+  "before": {
+   "name": "Adeline Rose",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "after": {
+   "name": "Adeline Rose Lowery",
+   "born": "",
+   "died": "",
+   "bplace": "",
+   "dplace": ""
+  },
+  "by": "",
+  "at": 1798242800000,
+  "row": "12/25/2026 18:53:20",
+  "note": ""
  }
 ]
